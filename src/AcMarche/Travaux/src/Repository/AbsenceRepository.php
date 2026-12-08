@@ -40,6 +40,7 @@ class AbsenceRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('absence')
             ->andWhere('absence.employe = :employe')
             ->setParameter('employe', $employe)
+            ->orderBy('absence.date_begin', 'DESC')
             ->getQuery()
             ->getResult();
     }
