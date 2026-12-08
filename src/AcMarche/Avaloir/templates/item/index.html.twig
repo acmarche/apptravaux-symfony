@@ -1,0 +1,38 @@
+{% extends '@AcMarcheAvaloir/layout_avaloir.html.twig' %}
+
+{% block body -%}
+    <div class="card">
+        <h3 class="card-header">Liste des items</h3>
+        <div class="card-body">
+
+            <table class="table table-bordered">
+                <tr>
+                    <th>Image</th>
+                    <th>Rue</th>
+                    <th>Géolocalisation</th>
+                    <th>Catégorie</th>
+                    <th>Description</th>
+                    <th>Ajouté le</th>
+                </tr>
+                {% for item in items %}
+                    <tr>
+                        <td>
+                            <img src="{{ vich_uploader_asset(item, 'imageFile') | imagine_filter('avaloir_heighten_small') }}"
+                                 alt="{{ item.id }}" class="card-img-top"/>
+                        </td>
+                        <td>{{ item.rue }}</td>
+                        <td>
+                          <a href="https://www.google.com/maps?q={{ item.latitude }},{{ item.longitude }}" target="_blank">
+                              {{ item.latitude }}, {{ item.longitude }}
+                          </a>
+                        </td>
+                        <td>{{ item.category }}</td>
+                        <td>{{ item.description }}</td>
+                        <td>{{ item.createdAt|format_date('full') }}</td>
+                    </tr>
+                {% endfor %}
+            </table>
+
+        </div>
+    </div>
+{% endblock %}

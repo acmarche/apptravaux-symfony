@@ -1,0 +1,203 @@
+J'ai analysé la situation en deux volets : ce que demande le consultant, et pourquoi l'application est à l'origine de ces problèmes. Il s'avère que l'application est la cause principale.
+
+Ce que dit le consultant
+
+La demande pour 2025 concernant la réduction du précompte professionnel (l'impôt retenu sur les salaires) liée au travail par équipes ne peut être validée en toute sécurité que si chaque heure éligible est traçable et vérifiable. Le consultant a identifié trois points faibles susceptibles d'être remis en question par un inspecteur des impôts :
+
+1. Les données horaires ne sont pas fiables. Des plages horaires se chevauchent, ce qui entraîne un double comptage de certaines heures. Par ailleurs, les heures planifiées ne correspondent pas aux pointages effectués (par exemple, une planification de 7h à 16h alors que le pointage ne couvre que 30 minutes).
+2. Les lieux indiqués sont trop vagues (« Marche », « Commune », « Villages »).
+3. Certaines tâches mélangent des activités éligibles et non éligibles (par exemple, « taille des haies + collecte des poubelles »), rendant impossible la ventilation du temps entre ces deux types d'activités.
+
+Le premier point explique la majeure partie de l'écart entre les chiffres « permissifs » et les chiffres « conservateurs ». Chaque correction permet de rapprocher le chiffre conservateur du chiffre permissif, augmentant ainsi le montant que vous pouvez justifier.
+
+Pourquoi l'application pose problème
+
+J'ai examiné les modules « InterventionPlanning » et « Horaire » et interrogé la base de données.
+
+1. Les plages horaires sont saisies sous forme de texte libre, et non en tant que données temporelles :
+- Dans « Horaire », il n'existe qu'un champ « nom » (ex. : « 7h00-16h00 », « 06h00 - 12h00 », « 12h45-16h00 »…). Comme il n'y a pas d'heure de début ni d'heure de fin réelle, le système est incapable de détecter les chevauchements.
+- Il existe 30 créneaux fixes ; par conséquent, si une intervention ponctuelle est ajoutée en cours de journée, elle ne réduit pas la durée de la tâche principale. Les utilisateurs se contentent d'ajouter la tâche supplémentaire par-dessus celle qui couvre déjà toute la journée. C'est exactement le cas de figure illustré par l'exemple du « piano à l'église de Marloie ».
+- J'ai analysé les données de 2025 en traitant ces libellés textuels :
+
+┌────────────────────────────────┬─────────────┐
+│              2025              │ Jours-homme │
+├────────────────────────────────┼─────────────┤
+│Total des jours-homme planifiés │ 6 859       │
+├────────────────────────────────┼─────────────┤
+│Jours avec tâches chevauchantes │ 465 (~7 %)  │
+├────────────────────────────────┼─────────────┤
+│Jours avec plus de 9h planifiées│ 445         │
+└────────────────────────────────┴─────────────┘
+
+Les exemples cités par le consultant ne sont donc pas des cas isolés. Le problème
+est inhérent à la manière dont la planification est saisie. 
+
+2. Heures planifiées vs pointages
+- L'application n'a pas accès aux données de pointage. Une plage planifiée de 7 h à 16 h
+reste comptabilisée comme 9 heures, même si l'employé a pointé sa sortie à 7 h 09.
+- Cet écart ne peut être corrigé qu'en effectuant un rapprochement avec le système
+de gestion des temps (via importation ou exportation), ou en saisissant a posteriori
+les heures réellement effectuées. 
+
+3. Le champ « Lieu » est un champ de texte libre
+Les valeurs les plus fréquentes sont « Marche » (3 784 occurrences), « Marche-en-Famenne » (817),
+« ensemble de la commune » (332), « Commune Marche » (294) et « Marche et
+villages » (216). Il s'agit précisément des saisies rejetées par le consultant. 
+On relève même 140 occurrences de la mention « Commune de Marche ( R-L_G-H-C-V-M-M-O-H-W -H-A) ». 
+
+4. Aucun indicateur ne permet de définir l'éligibilité d'une tâche
+- Ni « InterventionPlanning » ni « CategoryPlanning » ne comportent de champ
+indiquant si une tâche est éligible. 
+- Une description en texte libre pouvant englober plusieurs types de travaux,
+l'éligibilité est déterminée a posteriori, par la lecture du texte saisi.
+
+
+Mes recommandations
+
+Sur le plan organisationnel (à partir de 2026) : communiquer aux équipes la règle définie par le consultant. 
+Les tâches planifiées sur une même journée ne doivent pas se chevaucher ;
+une intervention courte doit scinder ou interrompre la tâche principale ; 
+chaque entrée doit correspondre à une intervention unique ; 
+et la localisation doit être précisée par une rue ou un bâtiment.
+
+Dans l'application (ce qui permet d'appliquer concrètement cette règle) :
+
+┌──────────┬──────────────────────────────────────────┬───────────────────┐
+│ Priorité │                Modification              │      Effet        │
+├──────────┼──────────────────────────────────────────┼───────────────────┤
+│          │ Remplacer « Horaire » par des champs     │ Créneaux horaires │
+│ 1        │ précis `heureDebut` / `heureFin` dans    │ précis ; fin des  │
+│          │ `InterventionPlanning`, permettant       │ listes de créneaux│
+│          │ n'importe quelle heure de début/fin      │ fixes de 30 min   │
+├──────────┼──────────────────────────────────────────┼───────────────────┤
+│          │ Validation bloquant l'enregistrement si  │ Évite le double   │
+│ 1        │ un intervenant a déjà une tâche          │ comptage à la     │
+│          │ chevauchante ce jour-là ; avertissement  │ source            │
+│          │ si la durée dépasse ~9h                  │                   │
+├──────────┼──────────────────────────────────────────┼───────────────────┤
+│          │ Structuration de la localisation : menu  │                   │
+│ 2        │ déroulant obligatoire pour le village,   │ Traçabilité       │
+│          │ plus un champ rue/bâtiment (l'entité     │                   │
+│          │ `Batiment` existe déjà) ; interdiction   │                   │
+│          │ des valeurs génériques                   │                   │
+├──────────┼──────────────────────────────────────────┼───────────────────┤
+│          │ Ajout d'un indicateur d'éligibilité ou   │ L'éligibilité est │
+│ 2        │ d'un type de tâche pour chaque entrée ;  │ connue par tâche, │
+│          │ le formulaire exige une seule mission    │ sans déduction    │
+│          │ par entrée                               │ a posteriori      │
+├──────────┼──────────────────────────────────────────┼───────────────────┤
+│          │ Rapport de contrôle : détection des      │ Vérification avant│
+│ 3        │ chevauchements, journées > 9h,           │ envoi au          │
+│          │ localisations imprécises, et comparaison │ consultant        │
+│          │ avec les données de pointage             │                   │
+├──────────┼──────────────────────────────────────────┼───────────────────┤
+│          │ Intégration de l'indicateur d'éligibilité│ Le consultant     │
+│ 3        │ des horaires réels et de la localisation │ reçoit des données│
+│          │ dans l'export XLS annuel                 │ propres et        │
+│          │ (`planning_export_year_xls`)             │ exploitables      │
+└──────────┴──────────────────────────────────────────┴───────────────────┘
+
+Pour 2025 : les données ne peuvent pas être entièrement nettoyées a posteriori. 
+Une approche pragmatique pour améliorer la fiabilité des chiffres consiste à
+corriger manuellement les 465 journées présentant des chevauchements. Au lieu
+d'exclure une journée entière, il convient de réduire la durée de la tâche
+principale en fonction de la durée de la tâche ajoutée ; les horaires sont
+généralement évidents. Je peux générer la liste de ces journées (intervenant,
+date, tâches, créneaux) sous forme de fichier Excel à l'attention des chefs
+d'équipe. 
+
+Souhaitez-vous recevoir cette liste des anomalies pour 2025 en priorité, ou
+dois-je commencer par les modifications de l'application (intégration des
+horaires réels et validation des chevauchements) ?
+
+
+┌────────────────┬───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┬───────────────────────────────────────┐
+│     Feuille    │                                                            Contenu                                                            │                 2025                  │
+├────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼───────────────────────────────────────┤
+│ Résumé         │ Totaux et instructions à l'attention des chefs d'équipe                                                                       │ 6 859 jours-homme                     │
+├────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼───────────────────────────────────────┤
+│ Chevauchements │ Tâches se chevauchant au cours d'une même journée de travail, incluant le créneau partagé (n° 7582, 12h45–16h00) et les heures comptées deux fois │ 465 jours, 2 816 h 15 comptées deux fois │
+├────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼───────────────────────────────────────┤
+│ Plus de 9 h    │ Journées dépassant 9 heures, après déduction des heures comptées deux fois                                                    │ 1 jour                                │
+├────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼───────────────────────────────────────┤
+│ Lieux imprécis │ Tâches dont la localisation est trop vague ou mentionne plusieurs lieux                                                       │ 1 729 trop vagues, 819 avec plusieurs lieux │
+├────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼───────────────────────────────────────┤
+│ Sans horaire   │ Missions ne disposant d'aucun créneau horaire exploitable                                                                     │ 6                                     │
+└────────────────┴───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┴───────────────────────────────────────┘
+
+Sur chaque feuille, chaque journée de travail est représentée par un bloc ombré. Des filtres sont disponibles dans les en-têtes de colonne, et une colonne vide est prévue pour permettre aux chefs d'équipe d'y inscrire des corrections (ex. : « tâche n° 7582 : 07h00–12h45 »).
+
+Vérification par rapport aux exemples fournis par le consultant :
+
+- Arnould, 08/01 : anomalie confirmée ; une durée de 3h15 a été comptabilisée deux fois (tâches n° 7582 et n° 7521). La liste fait également apparaître un second chevauchement ce matin-là avec la tâche n° 7516 (« avaloirs à Roy ») ; au total, 8h15 ont donc été comptées en double pour cette journée.
+- Heymans, 20/05 : anomalie confirmée ; trois tâches ont été enregistrées, entraînant une double comptabilisation de la totalité des 9 heures travaillées.
+
+Constats :
+
+- Les « heures excessives » correspondent presque exclusivement à des chevauchements. Une fois ces doublons supprimés, une seule journée dépasse les 9 heures ; il s'agit d'une erreur de saisie : la mention « En 4/5 » a été enregistrée comme une tâche (de 07h00 à 16h00) alors qu'une activité réelle était également saisie ce jour-là. La correction de ces 465 journées présentant des chevauchements devrait donc permettre d'éliminer la quasi-totalité des jours exclus par le consultant dans son approche prudente.
+- Absences saisies sous forme de tâches : environ 50 entrées pour 2025 correspondent à des mentions du type « Sont en 4/5 » ou « En 4/5 » (jours de repos liés à un régime de travail à 4/5e temps). Ces éléments ne doivent pas être comptabilisés comme des heures travaillées ; il convient donc de les signaler au consultant.
+- Les pointages par badge (cas de Comblin et Demelenne) ne figurent pas dans la liste, car l'application n'a pas accès à ces données. Si vous pouvez exporter les données de pointage (employé, date, heure d'arrivée, heure de départ), je pourrai ajouter une feuille comparant le « prévu » au « pointé ».
+- La vérification du lieu repose sur une analyse heuristique de chaînes de caractères. Des mentions telles que « Marche » (seul) ou « Commune… » sont jugées trop vagues, tandis que « Marloie + Gerny » est interprété comme correspondant à plusieurs lieux. Quelques cas ambigus pourraient nécessiter une vérification manuelle.
+
+
+J'ai ajouté une nouvelle route planning_export_year_corrected_xls, avec le bouton « Exporter l'année corrigée en Xls » sur la page planning. L'export d'origine n'est pas modifié.
+
+Un fichier 2025 (toutes équipes) est déjà généré : /var/www/apptravaux/var/export/planning-corrige-2025.xlsx. Les tests unitaires passent, la configuration des services et le template sont valides. Je n'ai pas testé le téléchargement par le navigateur : j'ai produit le fichier en appelant directement le générateur.
+
+Correction appliquée
+
+Les durées sont tirées de l'intitulé de l'horaire (« 7h00-16h00 » = 9h). Le calcul se fait par ouvrier et par jour, sur toutes les équipes, car un ouvrier peut être planifié dans deux équipes le même jour.
+
+
+
+┌────────────────────────────────────────┬──────────────────────────────────────────────────────┬───────────────────────────────────────────────────────────────┐
+│                  Cas                   │                        Règle                         │                        Exemple vérifié                        │
+├────────────────────────────────────────┼──────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────┤
+│ Tâche ponctuelle dans une tâche longue │ La courte garde son créneau, la longue est scindée   │ Boutet 15/04 : fiches 7h00-11h00 + 12h00-16h00, piano 11h-12h │
+├────────────────────────────────────────┼──────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────┤
+│ Chevauchement partiel                  │ La longue est raccourcie                             │ Demelenne 19/09 : Verdenne 12h00-16h00                        │
+├────────────────────────────────────────┼──────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────┤
+│ Tâche entièrement recouverte           │ Non comptée, signalée « à vérifier »                 │ Heymans 20/05 : Derbygum = 0h                                 │
+├────────────────────────────────────────┼──────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────┤
+│ Même créneau exact                     │ Temps réparti à parts égales, signalé « à vérifier » │                                                               │
+├────────────────────────────────────────┼──────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────┤
+│ « Sont en 4/5 », « en congé »…         │ Non compté comme prestation                          │                                                               │
+└────────────────────────────────────────┴──────────────────────────────────────────────────────┴───────────────────────────────────────────────────────────────┘
+
+
+Pour les absences, j'ai d'abord eu des faux positifs : des tâches réelles qui contiennent une remarque, comme « Stéphane finit à 12h40 (4/5 tps) » ou « Grille parking + fontaines Raymond en 4/5 apm ». Ces tâches sont maintenant comptées, avec une alerte pour vérifier la durée de l'ouvrier concerné.
+
+Contenu du fichier
+
+- Prestations corrigées : une ligne par ouvrier, jour et tâche. On y trouve la plage encodée et la plage retenue, les durées en heures décimales, la correction appliquée (fond orange) et les points d'attention (fond jaune) : localisation trop générale, plusieurs lieux, tâches regroupées, plus de 9h, absence encodée ce jour. Les colonnes ont des filtres et des sous-totaux.
+- Totaux par ouvrier : heures encodées, heures retenues, écart.
+- Méthode : les règles ci-dessus, rédigées pour le consultant.
+
+Chiffres 2025
+
+┌──────────────────────────────────────┬────────┐
+│                                      │ Heures │
+├──────────────────────────────────────┼────────┤
+│ Encodées                             │ 57 578 │
+├──────────────────────────────────────┼────────┤
+│ Retenues                             │ 52 986 │
+├──────────────────────────────────────┼────────┤
+│ Créneaux identiques répartis         │ −1 917 │
+├──────────────────────────────────────┼────────┤
+│ Absences encodées comme tâches       │ −1 854 │
+├──────────────────────────────────────┼────────┤
+│ Raccourcies, scindées ou recouvertes │ −822   │
+└──────────────────────────────────────┴────────┘
+
+
+
+Les absences encodées comme tâches pèsent presque autant que les chevauchements, et le consultant ne les a pas citées. Il faut le lui signaler : dans l'approche « permissive », elles sont probablement comptées comme du travail.
+
+Limites
+
+- Pointage : non disponible dans l'application. Les cas Comblin et Demelenne (planifié 9h, présent 30 minutes) ne sont pas détectés. Avec un export du badgeage, je peux ajouter une colonne de comparaison.
+- Localisation et tâches regroupées : détectées par analyse du texte, donc seulement signalées, jamais corrigées.
+- Fiches qui mélangent absence et travail : une fiche comme « Gilles absent / Steve : fiche 7002… » compte à zéro pour tous les ouvriers de la fiche, alors que Steve a travaillé. Ce cas est rare, mais seul un humain peut le corriger.
+
+
+

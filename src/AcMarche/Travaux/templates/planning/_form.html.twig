@@ -1,0 +1,53 @@
+{{ form_start(form, {attr: {
+    'data-controller': 'planning-employes',
+    'data-planning-employes-url-value': path('planning_auto_complete'),
+    'data-action': 'change->planning-employes#refresh',
+}}) }}
+{{ form_errors(form) }}
+{{ form_row(form.description) }}
+
+<div class="row">
+    <div class="col-6">
+        {{ form_row(form.category) }}
+        {{ form_row(form.lieu) }}
+
+        <div {{ stimulus_controller('form-collection') }}
+                data-form-collection-index-value="{{ form.datesCollection|length > 0 ? form.datesCollection|last.vars.name + 1 : 0 }}"
+                data-form-collection-prototype-value="{{ form_widget(form.datesCollection.vars.prototype)|e('html_attr') }}">
+
+            <ul id="dates" class="list-group" {{ stimulus_target('form-collection', 'collectionContainer') }} data-planning-employes-target="dates">
+                {% for dateField in form.datesCollection %}
+                    <li class="list-group-item d-flex flex-row align-items-center gap-2">
+                        {{ form_errors(dateField) }}
+                        {{ form_widget(dateField) }}
+                    </li>
+                {% endfor %}
+            </ul>
+
+            <button type="button"
+                    class="btn btn-primary btn-sm mt-2" {{ stimulus_action('form-collection', 'addCollectionElement') }}>
+                <i class="ti ti-calendar-plus"></i> Ajouter une autre date
+            </button>
+        </div>
+
+        <br/>
+    </div>
+    <div class="col-6">
+        {{ form_row(form.horaire) }}
+    </div>
+</div>
+
+{{ form_row(form.employes) }}
+
+<div class="row">
+    <div class="col-3">
+        <button class="btn btn-primary"><i class="ti ti-device-floppy"></i> Sauvegarder</button>
+    </div>
+    {% if form.saveAndAdd is defined %}
+        <div class="col-3">
+            {{ form_row(form.saveAndAdd) }}
+        </div>
+    {% endif %}
+</div>
+
+{{ form_end(form) }}

@@ -1,0 +1,26 @@
+{% extends '@AcMarcheTravaux/layout.html.twig' %}
+
+{% block body -%}
+    <div class="card">
+        <h3 class="card-header">Liste des catégories pour le planning</h3>
+        <div class="card-body">
+            <a href="{{ path('category_planning_new') }}" class="btn btn-primary mb-3" role="button"><i
+                        class="ti ti-plus"></i> Ajouter</a>
+            <table class="table table-bordered">
+                <tr>
+                    <th>Nom</th>
+                    <th>Ouvriers</th>
+                </tr>
+                {% for category in categories %}
+                    <tr>
+                        <td>
+                            <a href="{{ path('category_planning_show', {'id': category.id}) }}">{{ category }}</a>
+                        </td>
+                        <td>{{ category.ouriers|length }}</td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+{% endblock %}
+

@@ -1,0 +1,53 @@
+{% extends '@AcMarcheTravaux/layout.html.twig' %}
+
+{% block body -%}
+
+    <div class="card">
+        <h3 class="card-header">Liste des bâtiments</h3>
+        <div class="card-body">
+            {% if is_granted('ROLE_TRAVAUX_ADMIN') %}
+                <a href="{{ path('batiment_new') }}" class="btn btn-primary" role="button"><i
+                            class="ti ti-plus"></i> Ajouter</a>
+                <br/> <br/>
+            {% endif %}
+
+            {% if entities | length > 0 %}
+                <table class='table table-bordered table-hover'>
+                    <thead>
+                    <tr>
+                        <th>Intitule</th>
+                        <th>Nbre intervention</th>
+                        <th>Couleur</th>
+                        {% if is_granted('ROLE_TRAVAUX_ADMIN') %}
+                            <th>Actions</th>
+                        {% endif %}
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for entity in entities %}
+                        <tr>
+                            <td><a href="{{ path('batiment_show', { 'id': entity.id }) }}">{{ entity.intitule }}</a>
+                            </td>
+                            <td>{{ entity.intervention | length }}</td>
+                            <td>
+                                {% if entity.color %}
+                                <span class="d-block" style="background-color: {{ entity.color }};width: 120px;height: 50px">{{ entity.color }}</span>
+                                {% endif %}
+                            </td>
+                            {% if is_granted('ROLE_TRAVAUX_ADMIN') %}
+                                <td>
+                                    <a href="{{ path('batiment_edit', { 'id': entity.id }) }}" title="Editer"
+                                       role="button" class="btn btn-primary btn-xs"><i class="ti ti-pencil"></i>
+                                        Editer
+                                    </a>
+                                </td>
+                            {% endif %}
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        </div>
+    </div>
+
+{% endblock %}

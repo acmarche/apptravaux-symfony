@@ -1,0 +1,23 @@
+{% set nbATraiter = is_granted('ROLE_TRAVAUX_VALIDATION') ? interventions|length : 0 %}
+{% set nbReportees = (is_granted('ROLE_TRAVAUX_ADMIN') or is_granted('ROLE_TRAVAUX_REDACTEUR')) ? reportees|length : 0 %}
+
+{% if nbATraiter > 0 or nbReportees > 0 %}
+    <div class="alert {{ nbATraiter > 0 ? 'alert-warning' : 'alert-info' }} d-flex flex-wrap align-items-center column-gap-4 row-gap-2 py-2"
+         role="status">
+        {% if nbATraiter > 0 %}
+            <a href="{{ path('validation') }}" class="alert-link d-inline-flex align-items-center gap-2">
+                <i class="ti ti-clipboard-check" aria-hidden="true"></i>
+                <span class="badge rounded-pill text-bg-warning">{{ nbATraiter }}</span>
+                {{ nbATraiter > 1 ? 'interventions à traiter' : 'intervention à traiter' }}
+            </a>
+        {% endif %}
+
+        {% if nbReportees > 0 %}
+            <a href="{{ path('intervention_reporte') }}" class="alert-link d-inline-flex align-items-center gap-2">
+                <i class="ti ti-calendar-time" aria-hidden="true"></i>
+                <span class="badge rounded-pill text-bg-info">{{ nbReportees }}</span>
+                {{ nbReportees > 1 ? 'interventions reportées' : 'intervention reportée' }}
+            </a>
+        {% endif %}
+    </div>
+{% endif %}

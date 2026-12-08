@@ -1,0 +1,62 @@
+{% set plans = data[day|date('j')] ?? [] %}
+{% set missing = absents[day|date('j')] ?? [] %}
+{% set classDay = "border border-success" %}
+<div class="border" style="min-height: 300px;">
+    {% if day.isSameMonth(dateSelected) %}
+        <div class="d-flex flex-row justify-content-end align-items-center gap-2">
+            <span class="badge text-bg-secondary rounded-pill text-bg-secondary {{ classDay }}" role="button"
+            title="{{ day|format_date('full') }}">
+                {{ day.day }}
+            </span>
+            <a href="{{ path('planning_new', {'date': day|date('Y-m-d'),'category':categorySelected ? categorySelected.id}) }}"
+            title="Ajouter une planning">
+                <i class="ti ti-plus" style="font-size: 1.2rem;"></i>
+            </a>
+            <a class="btn btn-sm"
+               href="{{ path('planning_export_pdf_daily',{'date':day|date('Y-m-d'), 'categoryPlanning':categorySelected ?categorySelected.id}) }}"
+               title="Exporter la journée en pdf "
+               role="button">
+                <i class="ti ti-file-type-pdf"></i>
+            </a>
+        </div>
+        {% for plan in plans %}
+            <div class="shadow p-3 mb-2 bg-body-tertiary rounded border border-success m-2"
+                 data-controller="popover"
+                 data-action="mouseenter->popover#show mouseleave->popover#hide"
+                 style="--bs-border-opacity: .5;position:relative;">
+                <a href="{{ path('planning_show', {'id': plan.id,'yearmonth': yearMonth, 'categoryId':categorySelected ?categorySelected.id}) }}"
+                   style="font-size: 0.7rem;"
+                   class="d-flex align-items-center gap-1">
+                    {% for ouvrier in plan.employes %}
+                        {{ ouvrier.nom }}
+                        {% if ouvrier.inVacation(day) %}
+                            (Absent)
+                        {% endif %}
+                        <br/>
+                    {% endfor %}
+                </a>
+                <template data-popover-target="content">
+                    <div data-popover-target="card" style="to45p:2rem; z-index:100;background-color: white; position:absolute; left:0;" class="p-3 rounded-2">
+                        <turbo-frame id="planet-card-{{ plan.id }}" src="{{ path('planning_preview', {
+                            'id': plan.id,
+                        }) }}"></turbo-frame>
+                    </div>
+                </template>
+            </div>
+        {% endfor %}
+        {% if missing|length > 0 %}
+            <hr style="margin: 5px 0 0 0;">
+            <div class="rounded border border-success m-2"
+                 style="--bs-border-opacity: .5;">
+                <h6 style="font-size: 0.9rem;"><strong>Absent(s)</strong></h6>
+                {% for absent in missing %}
+                    <span class="text-warning" title="absent"
+                          style="font-size: 0.8rem;">{{ absent.nom }}</span>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% else %}
+        <button type="button" disabled="disabled" class="btn cal-btn {{ classDay }}">{{ day.day }}
+            /{{ day.month }}</button>
+    {% endif %}
+</div>

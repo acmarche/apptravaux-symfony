@@ -1,0 +1,149 @@
+.form-signin {
+    width: 100%;
+    max-width: 330px;
+    padding: 15px;
+    margin: auto;
+}
+
+.form-signin .checkbox {
+    font-weight: 400;
+}
+
+.form-signin .form-control {
+    position: relative;
+    box-sizing: border-box;
+    height: auto;
+    padding: 10px;
+    font-size: 16px;
+}
+
+.form-signin .form-control:focus {
+    z-index: 2;
+}
+
+.form-signin input[type="email"] {
+    margin-bottom: -1px;
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+.form-signin input[type="password"] {
+    margin-bottom: 10px;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+}
+
+label.required:after {
+    content: " *";
+    color: red;
+}
+
+legend.required:after {
+    content: " *";
+    color: red;
+}
+
+.icon-rose {
+    color: hotpink;
+}
+
+.search-preview {
+    position: absolute;
+    z-index: 100;
+    width: 100%;
+    top: 44px;
+}
+
+.search-preview img {
+    width: 50px;
+}
+
+#planning_datesCollection div.mb-3 {
+    display: flex;
+    align-items: center;
+    flex-direction: row;
+}
+
+#planning_datesCollection div.mb-3 button.btn-danger {
+    margin-left: 1rem;
+    width: 220px;
+}
+
+.calendar {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+}
+
+.first-day {
+    grid-column-start: 3;
+}
+
+.calendar-wrapper {
+    width: 90%;
+}
+
+ul.calendar {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+}
+
+/*https://getbootstrap.com/docs/5.1/examples/dropdowns/dropdowns.css*/
+
+/* change name */
+.dropdown-menu-cal {
+    position: static;
+    display: block;
+    width: auto;
+    /*   margin: 4rem auto;*/
+}
+
+.cal-month,
+.cal-days,
+.cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+}
+
+.cal-month {
+    gap: 0.25em;
+}
+
+.cal-month-name {
+    grid-column-start: 1;
+    grid-column-end: 5;
+    text-align: center;
+}
+
+.cal-weekday,
+.cal-btn {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    margin: 1em 1em 0 0;
+    padding: 0;
+}
+
+.cal-btn:not([disabled]) {
+    font-weight: 500;
+}
+
+.cal-btn:hover,
+.cal-btn:focus {
+    background-color: rgba(0, 0, 0, .05);
+}
+
+.cal-btn[disabled] {
+    opacity: .5;
+}
+
+[data-popover-target='card']::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 1rem;
+    border-width: 0.75rem;
+    border-color: white transparent transparent transparent;
+}

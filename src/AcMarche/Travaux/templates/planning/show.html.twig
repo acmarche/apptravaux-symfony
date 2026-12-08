@@ -1,0 +1,48 @@
+{% extends '@AcMarcheTravaux/layout.html.twig' %}
+
+{% block body %}
+    <div class="card">
+        <h3 class="card-header">Intervention {{ intervention.id }}</strong></h3>
+        <div class="card-body">
+
+            {% include '@AcMarcheTravaux/planning/_actions.html.twig' %}
+
+            <table class="table table-bordered">
+                <tr>
+                    <th>Catégorie</th>
+                    <td>
+                        {{ intervention.category }}
+                    </td>
+                </tr>
+                <tr>
+                    <th>Horaire</th>
+                    <td>
+                        {{ intervention.horaire }}
+                    </td>
+                </tr>
+                <tr>
+                    <th>Ouvrier(s)</th>
+                    <td>
+                        {% for employe in intervention.employes %}
+                            <a href="{{ path('employe_show', {'id': employe.id}) }}">{{ employe }}</a>,
+                        {% endfor %}
+                    </td>
+                </tr>
+                <tr>
+                    <th>Date(s)</th>
+                    <td>
+                        {% for date in intervention.dates %}
+                            {{ date }} |
+                        {% endfor %}
+                    </td>
+                </tr>
+            </table>
+
+            {{ intervention.description|nl2br }}
+
+        </div>
+    </div>
+
+    {% include '@AcMarcheTravaux/planning/_delete.html.twig' %}
+{% endblock %}
+
