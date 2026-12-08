@@ -77,7 +77,6 @@ class SearchInterventionType extends AbstractType
                     'choices' => $etats,
                     'required' => false,
                     'placeholder' => 'Choisissez un état',
-                    'attr' => ['class' => 'custom-select my-1 mr-sm-2'],
                 )
             )
             ->add(
@@ -112,7 +111,6 @@ class SearchInterventionType extends AbstractType
                     'choices' => $priorites,
                     'required' => false,
                     'placeholder' => 'Choisissez une priorité',
-                    'attr' => ['class' => 'custom-select my-1 mr-sm-2'],
                 )
             )
             ->add(
@@ -131,7 +129,6 @@ class SearchInterventionType extends AbstractType
                     'choices' => $batiments,
                     'required' => false,
                     'placeholder' => 'Choisissez un bâtiment',
-                    'attr' => ['class' => 'custom-select my-1 mr-sm-2'],
                 )
             )
             ->add(
@@ -142,7 +139,6 @@ class SearchInterventionType extends AbstractType
                     'choices' => $users,
                     'required' => false,
                     'placeholder' => 'Choisissez un utilisateur',
-                    'attr' => ['class' => 'custom-select my-1 mr-sm-2'],
                 )
             )
             ->add(
@@ -152,7 +148,6 @@ class SearchInterventionType extends AbstractType
                     'choices' => $categories,
                     'required' => false,
                     'placeholder' => 'Choisissez une catégorie',
-                    'attr' => ['class' => 'custom-select my-1 mr-sm-2'],
                 )
             )
             ->add(
@@ -162,7 +157,6 @@ class SearchInterventionType extends AbstractType
                     'choices' => $domaines,
                     'required' => false,
                     'placeholder' => 'Choisissez un type',
-                    'attr' => ['class' => 'custom-select my-1 mr-sm-2'],
                 )
             )
             ->add(
@@ -174,7 +168,6 @@ class SearchInterventionType extends AbstractType
                     'required' => false,
                     'placeholder' => 'Choisissez un type',
                     'choice_label' => fn(WorkflowEnum $place) => $place->getLabel(),
-                    'attr' => ['class' => 'custom-select my-1 mr-sm-2'],
                 )
             )
             ->add(
@@ -202,14 +195,14 @@ class SearchInterventionType extends AbstractType
                     'choices' => $sorts,
                     'required' => false,
                     'placeholder' => 'Trier par',
-                    'attr' => ['class' => 'custom-select my-1 mr-sm-2'],
                 )
             )
             ->add(
                 'raz',
                 SubmitType::class,
                 [
-                    'attr' => ['class' => ' mr-1 btn-primary ', 'title' => 'Réinitialiser la recherche'],
+                    'label' => 'Réinitialiser',
+                    'attr' => ['class' => 'btn-outline-secondary', 'title' => 'Réinitialiser la recherche'],
                 ]
             );
     }

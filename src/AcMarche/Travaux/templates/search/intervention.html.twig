@@ -1,89 +1,64 @@
-{{ form_start(search_form, { 'attr': {'class': 'row gy-2 gx-1 align-items-center d-print-none'}}) }}
+{#
+    Filters grid: every control sits in an identical cell so columns line up across rows.
+    Labels are visually hidden; placeholders, input-group prefixes and the checkbox label carry the meaning.
+#}
+{% set cell = 'col-12 col-sm-6 col-lg-4 col-xl-3' %}
+{% set row = {row_attr: {class: 'mb-0'}, label_attr: {class: 'visually-hidden'}} %}
+
+{{ form_start(search_form, {attr: {class: 'row g-2 align-items-start mb-4 d-print-none', role: 'search'}}) }}
 {{ form_errors(search_form) }}
 
-<div class="col-auto">
-    {{ form_row(search_form.id, {label_attr: {class: 'sr-only'}, attr:{'class': ' my-1 mr-sm-2'}}) }}
-</div>
+<div class="{{ cell }}">{{ form_row(search_form.id, row) }}</div>
+<div class="{{ cell }}">{{ form_row(search_form.intitule, row) }}</div>
+<div class="{{ cell }}">{{ form_row(search_form.etat, row) }}</div>
+<div class="{{ cell }}">{{ form_row(search_form.priorite, row) }}</div>
 
-<div class="col-auto">
-    {{ form_row(search_form.intitule, {label_attr: {class: 'sr-only'}, attr:{'class': ' my-1 mr-sm-2'} }) }}
-</div>
-
-<div class="col-auto">
-    {{ form_row(search_form.etat, {label_attr: {class: 'sr-only'} }) }}
-</div>
-
-<div class="col-auto">
-    {{ form_row(search_form.priorite, {label_attr: {class: 'sr-only'} }) }}
-</div>
-
-<br/><br/>
-<div class="col-auto">
-    {{ form_row(search_form.affecte_prive, {label_attr: {class: 'sr-only'} }) }}
-</div>
-
-<div class="col-auto">
-    {{ form_row(search_form.date_debut, {label_attr: {class: 'sr-only'}, attr:{'class': ' my-1 mr-sm-2'} }) }}
-</div>
-
-<div class="col-auto">
-    {{ form_row(search_form.date_fin, {label_attr: {class: 'sr-only'}, attr:{'class': ' my-1 mr-sm-2'} }) }}
-</div>
-
-<br/><br/>
-
-<div class="col-auto">
-    {{ form_row(search_form.domaine, {label_attr: {class: 'sr-only'} }) }}
-</div>
-
-<div class="col-auto">
-    {{ form_row(search_form.user, {label_attr: {class: 'sr-only'} }) }}
-</div>
-
-<div class="col-auto">
-    {{ form_row(search_form.batiment, {label_attr: {class: 'sr-only'} }) }}
-</div>
-
-<div class="col-auto">
-    {{ form_row(search_form.placeSelected, {label_attr: {class: 'sr-only'} }) }}
-</div>
-
-<div class="col-auto">
-    {{ form_row(search_form.categorie, {label_attr: {class: 'sr-only'} }) }}
-</div>
-
-<div class="col-auto">
-    {{ form_row(search_form.archive, {label_attr: {class: 'sr-only'} }) }}
-</div>
-
-<div class="col-auto">
-    {{ form_row(search_form.reportees) }}
-</div>
-
-<div class="col-auto">
-    {{ form_row(search_form.sort, {label_attr: {class: 'sr-only'} }) }}
-</div>
-
-<br/><br/>
-
-<div class="row justify-content-end">
-    <div class="col-auto">
-        <button type="submit" class="btn btn-primary mr-1" value="Rechercher" name="submit">
-            <i class="ti ti-search"></i> Rechercher
-        </button>
+<div class="{{ cell }}">
+    {{ form_label(search_form.date_debut, 'Date d\'introduction, à partir du', {label_attr: {class: 'visually-hidden'}}) }}
+    <div class="input-group">
+        <span class="input-group-text" aria-hidden="true">Introduite du</span>
+        {{ form_widget(search_form.date_debut) }}
     </div>
-
-    <div class="col-auto">
-        {{ form_row(search_form.raz) }}
+    {{ form_errors(search_form.date_debut) }}
+</div>
+<div class="{{ cell }}">
+    {{ form_label(search_form.date_fin, 'Date d\'introduction, jusqu\'au', {label_attr: {class: 'visually-hidden'}}) }}
+    <div class="input-group">
+        <span class="input-group-text" aria-hidden="true">au</span>
+        {{ form_widget(search_form.date_fin) }}
     </div>
+    {{ form_errors(search_form.date_fin) }}
+</div>
+<div class="{{ cell }}">{{ form_row(search_form.affecte_prive, row) }}</div>
+<div class="{{ cell }}">{{ form_row(search_form.domaine, row) }}</div>
 
-    <div class="col-auto">
-        <a class="btn btn-sm btn-success" href="{{ path('intervention_export_pdf') }}" role="button">
-            <i class="ti ti-file-type-pdf"></i>
-            Exporter en Pdf</a>
+<div class="{{ cell }}">{{ form_row(search_form.user, row) }}</div>
+<div class="{{ cell }}">{{ form_row(search_form.batiment, row) }}</div>
+<div class="{{ cell }}">{{ form_row(search_form.placeSelected, row) }}</div>
+<div class="{{ cell }}">{{ form_row(search_form.categorie, row) }}</div>
+
+<div class="{{ cell }}">
+    {{ form_label(search_form.archive, null, {label_attr: {class: 'visually-hidden'}}) }}
+    <div class="input-group">
+        <span class="input-group-text" aria-hidden="true">Archive</span>
+        {{ form_widget(search_form.archive) }}
     </div>
+    {{ form_errors(search_form.archive) }}
+</div>
+<div class="{{ cell }}">{{ form_row(search_form.sort, row) }}</div>
+{# padding-top matches an input's border + padding so the checkbox label shares the input text line #}
+<div class="col-12 col-lg-4 col-xl-6" style="padding-top: calc(.375rem + 1px);">
+    {{ form_row(search_form.reportees, {row_attr: {class: 'mb-0'}}) }}
+</div>
+
+<div class="col-12 d-flex flex-wrap justify-content-end gap-2 pt-2 mt-2 border-top">
+    <a class="btn btn-outline-success" href="{{ path('intervention_export_pdf') }}">
+        <i class="ti ti-file-type-pdf" aria-hidden="true"></i> Exporter en Pdf
+    </a>
+    {{ form_widget(search_form.raz) }}
+    <button type="submit" class="btn btn-primary" value="Rechercher" name="submit">
+        <i class="ti ti-search" aria-hidden="true"></i> Rechercher
+    </button>
 </div>
 
 {{ form_end(search_form) }}
-
-<br/>
