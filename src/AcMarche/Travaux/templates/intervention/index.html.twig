@@ -58,6 +58,17 @@
                             <td>
                                 <a href="{{ path('intervention_show', { 'id': intervention.id }) }}"
                                    title="Détail de l'intervention">{{ intervention.intitule }}</a>
+                                {% if intervention.dateExecution %}
+                                    {% set executionUpcoming = intervention.dateExecution | date('Y-m-d') >= 'now' | date('Y-m-d') %}
+                                    <span class="d-block mt-1">
+                                        <span class="badge {{ executionUpcoming ? 'text-bg-success' : 'bg-success-subtle text-success-emphasis border border-success-subtle' }}"
+                                              title="Date d'exécution{{ executionUpcoming ? ' prévue' : '' }}">
+                                            <i class="ti ti-calendar-check" aria-hidden="true"></i>
+                                            Exécution
+                                            <time datetime="{{ intervention.dateExecution | date('Y-m-d') }}">{{ intervention.dateExecution | date('d-m-Y') }}</time>
+                                        </span>
+                                    </span>
+                                {% endif %}
                             </td>
                             <td>{{ intervention.lastsuivi | slice(0, 200) }}</td>
                             <td>{{ intervention.domaine }}</td>
